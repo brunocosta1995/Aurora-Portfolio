@@ -1,42 +1,65 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, MessageCircle, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useState, useEffect } from "react";
 
 export const Hero = () => {
+  const prefersReducedMotion = useReducedMotion();
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  // Defer heavy animations until after initial paint
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoaded(true), 100);
+    return () => clearTimeout(timer);
+  }, []);
+
   const handleScrollToPortfolio = () => {
     document.querySelector("#portfolio")?.scrollIntoView({ behavior: "smooth" });
   };
 
+  // Static orbs when reduced motion is preferred or before load
+  const shouldAnimate = !prefersReducedMotion && isLoaded;
+
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden aurora-bg noise">
-      {/* Animated gradient orbs */}
-      <div className="absolute inset-0 overflow-hidden">
-        <motion.div
-          animate={{
-            x: [0, 100, 0],
-            y: [0, -50, 0],
-            scale: [1, 1.2, 1],
-          }}
-          transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-aurora-purple/20 rounded-full blur-[120px]"
-        />
-        <motion.div
-          animate={{
-            x: [0, -80, 0],
-            y: [0, 80, 0],
-            scale: [1, 1.3, 1],
-          }}
-          transition={{ duration: 25, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-aurora-cyan/20 rounded-full blur-[120px]"
-        />
-        <motion.div
-          animate={{
-            x: [0, 60, 0],
-            y: [0, -60, 0],
-          }}
-          transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-aurora-blue/15 rounded-full blur-[100px]"
-        />
+      {/* Animated gradient orbs - use CSS transforms with will-change for GPU acceleration */}
+      <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+        {shouldAnimate ? (
+          <>
+            <motion.div
+              animate={{
+                x: [0, 100, 0],
+                y: [0, -50, 0],
+                scale: [1, 1.2, 1],
+              }}
+              transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
+              className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-aurora-purple/20 rounded-full blur-[120px] will-change-transform"
+            />
+            <motion.div
+              animate={{
+                x: [0, -80, 0],
+                y: [0, 80, 0],
+                scale: [1, 1.3, 1],
+              }}
+              transition={{ duration: 25, repeat: Infinity, ease: "easeInOut" }}
+              className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-aurora-cyan/20 rounded-full blur-[120px] will-change-transform"
+            />
+            <motion.div
+              animate={{
+                x: [0, 60, 0],
+                y: [0, -60, 0],
+              }}
+              transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-aurora-blue/15 rounded-full blur-[100px] will-change-transform"
+            />
+          </>
+        ) : (
+          <>
+            <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-aurora-purple/20 rounded-full blur-[120px]" />
+            <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-aurora-cyan/20 rounded-full blur-[120px]" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-aurora-blue/15 rounded-full blur-[100px]" />
+          </>
+        )}
       </div>
 
       <div className="container-custom relative z-10 text-center px-4">
@@ -103,23 +126,25 @@ export const Hero = () => {
           </Button>
         </motion.div>
 
-        {/* Scroll Indicator */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.5 }}
-          className="absolute bottom-10 left-1/2 -translate-x-1/2"
-        >
-          <motion.button
-            onClick={() => document.querySelector("#servicos")?.scrollIntoView({ behavior: "smooth" })}
-            className="flex flex-col items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
-            animate={{ y: [0, 8, 0] }}
-            transition={{ duration: 2, repeat: Infinity }}
+        {/* Scroll Indicator - only animate when loaded */}
+        {shouldAnimate && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1.5 }}
+            className="absolute bottom-10 left-1/2 -translate-x-1/2"
           >
-            <span className="text-sm">Scroll</span>
-            <ChevronDown className="w-5 h-5" />
-          </motion.button>
-        </motion.div>
+            <motion.button
+              onClick={() => document.querySelector("#servicos")?.scrollIntoView({ behavior: "smooth" })}
+              className="flex flex-col items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
+              animate={{ y: [0, 8, 0] }}
+              transition={{ duration: 2, repeat: Infinity }}
+            >
+              <span className="text-sm">Scroll</span>
+              <ChevronDown className="w-5 h-5" />
+            </motion.button>
+          </motion.div>
+        )}
       </div>
     </section>
   );
